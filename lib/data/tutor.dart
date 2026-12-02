@@ -52,6 +52,11 @@ String grownUpNote(String code, String detail) {
     "function_not_deployed" =>
       "For the grown-up: the tutor function isn't deployed. In the project "
           "folder run: supabase functions deploy tutor",
+    "subscription_required" =>
+      "For the grown-up: the server is still enforcing a subscription. If "
+          "this deployment has no billing, set the secret FREE_MODE=true in "
+          "Supabase \u2192 Edge Functions \u2192 Secrets and redeploy the tutor "
+          "function.",
     "quota_unavailable" =>
       "For the grown-up: the daily-usage counter didn't answer, so the "
           "function refused to spend anything. Check bump_usage exists in "
@@ -60,7 +65,7 @@ String grownUpNote(String code, String detail) {
     // or plainly temporary, and a technical line would only alarm.
     "daily_limit" || "rate_limited" || "offline" || "slow" ||
     "not_signed_in" || "not_your_student" || "too_long" ||
-    "invalid_json" || "subscription_required" => "",
+    "invalid_json" => "",
     _ => trimmed().isEmpty ? "" : "For the grown-up: ${trimmed()}",
   };
 }

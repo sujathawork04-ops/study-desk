@@ -59,9 +59,20 @@ Deno.serve(async (req) => {
   if (!student) return json({ error: "not_your_student" }, 403);
 
   // ---- subscription + daily limit --------------------------------------
-  await admin.rpc("ensure_subscription", { uid: user.id });
-  const { data: entitled } = await admin.rpc("entitled", { uid: user.id });
-  if (!entitled) return json({ error: "subscription_required" }, 402);
+  //
+  // FREE_MODE is a deployment with no billing at all: a family, an NGO centre,
+  // a school running its own instance. It used to be a CLIENT flag only, which
+  // hid the payment screen and left the server enforcing a subscription that
+  // nothing could ever renew. Every such deployment therefore locked itself
+  // out fourteen days after the first sign-in, with "the plan needs renewing"
+  // and no plan to renew. The daily cap below is the real spend guard; this
+  // check was only ever about money that is not being collected here.
+  const freeMode = (Deno.env.get("FREE_MODE") ?? "").toLowerCase() === "true";
+  if (!freeMode) {
+    await admin.rpc("ensure_subscription", { uid: user.id });
+    const { data: entitled } = await admin.rpc("entitled", { uid: user.id });
+    if (!entitled) return json({ error: "subscription_required" }, 402);
+  }
 
   const { data: sub } = await admin.from("subscriptions").select("daily_msg_limit").eq("account_id", user.id).maybeSingle();
   const limit = sub?.daily_msg_limit ?? 200;
