@@ -63,6 +63,7 @@ the few places where the screen itself is the thing worth asserting on: the
 PIN lock, the picture blocks, the settings card.
 
 ```bash
+sh doctor.sh       # is this machine set up correctly? checks tools, .env, Supabase
 sh check.sh        # flutter analyze + flutter test, output to check-output.txt
 ```
 
